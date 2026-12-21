@@ -1,0 +1,228 @@
+@import "tailwindcss";
+@import "@fontsource/marcellus/400.css";
+@import "@fontsource/instrument-sans/400.css";
+@import "@fontsource/instrument-sans/500.css";
+@import "@fontsource/instrument-sans/600.css";
+
+/* Nisaba house style tokens (brand/tokens.json). Light = Parchment, dark = Night. */
+:root {
+  --surface: #f6f1e7;
+  --surface-raised: #fffcf6;
+  --surface-sunken: #ede5d6;
+  --ink: #231c16;
+  --ink-muted: #6a5d50;
+  --line: #d9cebd;
+  --line-strong: #8a7a67;
+  --lapis: #21407e;
+  --lapis-soft: #dfe5f1;
+  --on-lapis: #fffcf6;
+  --clay: #9b4522;
+  --clay-soft: #f3dfd3;
+  --gold: #c3922e;
+  --gold-soft: #f3e6c6;
+  --success: #2d6a4c;
+  --success-soft: #e1efe6;
+  --danger: #9e2a2b;
+  --danger-soft: #f6dedb;
+  --shadow-card: 0 1px 2px rgba(35, 28, 22, 0.06), 0 4px 14px rgba(35, 28, 22, 0.06);
+  --shadow-pop: 0 8px 28px rgba(35, 28, 22, 0.16);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #16120e;
+    --surface-raised: #211b16;
+    --surface-sunken: #0f0c09;
+    --ink: #f1e9dc;
+    --ink-muted: #b2a594;
+    --line: #3a3129;
+    --line-strong: #7d6f60;
+    --lapis: #93acdf;
+    --lapis-soft: #26324b;
+    --on-lapis: #16120e;
+    --clay: #e2895f;
+    --clay-soft: #3b2419;
+    --gold: #dcb055;
+    --gold-soft: #3a2f18;
+    --success: #7cc39d;
+    --success-soft: #1b3226;
+    --danger: #ef8b84;
+    --danger-soft: #3d1f1d;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-lapis: var(--lapis);
+  --color-lapis-soft: var(--lapis-soft);
+  --color-on-lapis: var(--on-lapis);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus: var(--lapis);
+
+  --font-display: Marcellus, "Iowan Old Style", Georgia, serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --text-display-xl: 52px;
+  --text-display-xl--line-height: 56px;
+  --text-display-l: 36px;
+  --text-display-l--line-height: 42px;
+  --text-heading: 24px;
+  --text-heading--line-height: 30px;
+  --text-title: 17px;
+  --text-title--line-height: 24px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-figure: 32px;
+  --text-figure--line-height: 36px;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lapis);
+    outline-offset: 2px;
+  }
+  table, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    transition-duration: 150ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--surface-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+  }
+  .input:disabled {
+    background: var(--surface-sunken);
+    color: var(--ink-muted);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition-property: background-color, color, opacity;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--lapis);
+    color: var(--on-lapis);
+  }
+  .btn-primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+  .btn-secondary {
+    background: var(--surface-raised);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-sunken);
+  }
+  .btn-ghost {
+    color: var(--lapis);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--lapis-soft);
+  }
+  .btn-danger {
+    background: var(--surface-raised);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .label {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    margin-bottom: 4px;
+  }
+  .eyebrow {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .link {
+    color: var(--lapis);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

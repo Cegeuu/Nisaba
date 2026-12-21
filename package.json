@@ -1,0 +1,59 @@
+{
+  "name": "nisaba",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server.js",
+    "build": "react-router build",
+    "start": "NODE_ENV=production node server.js",
+    "typecheck": "react-router typegen && tsc",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "setup-link": "node --env-file-if-exists=.env scripts/setup-link.mjs"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "@react-pdf/renderer": "4.9.2",
+    "@react-router/express": "7.18.8",
+    "@react-router/node": "7.18.8",
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
+    "compression": "1.8.2",
+    "drizzle-orm": "0.45.4",
+    "express": "5.3.0",
+    "helmet": "9.0.0",
+    "i18next": "27.2.16",
+    "isbot": "5.2.6",
+    "lucide-react": "1.94.0",
+    "nodemailer": "10.6.10",
+    "postgres": "3.4.11",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.4",
+    "react-router": "7.18.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/instrument-sans": "5.3.1",
+    "@fontsource/marcellus": "5.3.1",
+    "@react-router/dev": "7.18.8",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/compression": "1.8.1",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "fast-check": "5.0.1",
+    "oxlint": "1.98.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vitest": "4.1.12"
+  }
+}

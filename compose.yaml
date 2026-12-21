@@ -1,0 +1,91 @@
+# Nisaba on the shared VPS. Runs as its own Compose project under the
+# unprivileged `nisaba` user with rootless Podman (or rootless Docker).
+# See deploy/README.md for the one-time setup.
+name: nisaba
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *hardening
+    image: ghcr.io/cegeuu/nisaba:${NISABA_VERSION:-latest}
+    environment:
+      APP_ORIGIN: https://nisaba.anneliesweyts.be
+      DATABASE_URL_FILE: /run/secrets/database_url
+      MASTER_KEY_FILE: /run/secrets/master_key
+      SMTP_URL_FILE: /run/secrets/smtp_url
+      SMTP_FROM: ${SMTP_FROM:-}
+      PEPPOL_PROVIDER: manual
+      TRUST_PROXY: ${TRUST_PROXY:-loopback, uniquelocal}
+      # Set when the egress proxy runs: HTTPS_PROXY=http://egress:4750
+      HTTPS_PROXY: ${NISABA_HTTPS_PROXY:-}
+      NO_PROXY: db,localhost
+    secrets: [database_url, master_key, smtp_url]
+    tmpfs: ["/tmp:size=64m"]
+    networks: [internal, front]
+    # Only Caddy (on this host) may reach the app. See deploy/README.md.
+    ports: ["${NISABA_BIND:-127.0.0.1}:3100:3000"]
+    depends_on: [db]
+    mem_limit: 512m
+    cpus: 1.0
+
+  migrate:
+    <<: *hardening
+    image: ghcr.io/cegeuu/nisaba:${NISABA_VERSION:-latest}
+    profiles: [tools]
+    restart: "no"
+    command: ["scripts/migrate.mjs"]
+    environment:
+      APP_ORIGIN: https://nisaba.anneliesweyts.be
+      DATABASE_URL_MIGRATE_FILE: /run/secrets/database_url_migrate
+    secrets: [database_url_migrate]
+    networks: [internal]
+    depends_on: [db]
+
+  db:
+    image: docker.io/library/postgres:17-bookworm
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      POSTGRES_DB: nisaba
+      POSTGRES_USER: nisaba_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner_password
+      NISABA_APP_PASSWORD_FILE: /run/secrets/db_app_password
+    secrets: [db_owner_password, db_app_password]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres-init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    mem_limit: 512m
+
+  # Outbound traffic goes only to allowlisted hosts (VIES, Peppol directory, mail, backups).
+  # Optional until the image is chosen and pinned by digest: see deploy/README.md.
+  egress:
+    <<: *hardening
+    profiles: [egress]
+    image: ${SMOKESCREEN_IMAGE:?pin a Smokescreen image by digest}
+    command: ["--egress-acl-file=/etc/smokescreen/acl.yaml", "--listen-ip=0.0.0.0"]
+    volumes: ["./deploy/egress-acl.yaml:/etc/smokescreen/acl.yaml:ro"]
+    networks: [front]
+
+networks:
+  internal:
+    internal: true # database network: no internet access at all
+  front: {} # app port for Caddy, and outbound calls
+
+volumes:
+  db-data: {}
+
+secrets:
+  database_url: { file: ./secrets/database_url }
+  database_url_migrate: { file: ./secrets/database_url_migrate }
+  master_key: { file: ./secrets/master_key }
+  smtp_url: { file: ./secrets/smtp_url }
+  db_owner_password: { file: ./secrets/db_owner_password }
+  db_app_password: { file: ./secrets/db_app_password }
