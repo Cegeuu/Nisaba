@@ -20,7 +20,68 @@ Peppol sending is not wired to a provider yet: see [docs/peppol.md](docs/peppol.
 
 React Router 7 (framework mode, SSR) on Express, React 19, TypeScript, Tailwind v4, i18next (same choices as the webshop). PostgreSQL 16 with Drizzle ORM and hand-written SQL migrations, Zod, SimpleWebAuthn, @react-pdf/renderer.
 
-## Local development
+## Run it with Docker
+
+Needs Docker with Compose v2 and `openssl`. Everything runs in containers: the app and PostgreSQL. The database is on an internal network without internet access.
+
+**1. Get the code and make the secrets (once)**
+
+```bash
+git clone https://github.com/Cegeuu/Nisaba.git && cd Nisaba
+./deploy/make-secrets.sh
+```
+
+This creates `secrets/` with random database passwords and the master key. It's ignored by git. **Keep an offline copy of `secrets/master_key`**: without it, the encrypted data (IBAN, client contact details, invoice files) can't be read.
+
+**2. Say where Nisaba is reached**
+
+Create a `.env` next to `compose.yaml`:
+
+```bash
+# On your laptop:
+NISABA_ORIGIN=http://localhost:3100
+# On the VPS instead:
+# NISABA_ORIGIN=https://nisaba.anneliesweyts.be
+# NISABA_BIND=172.17.0.1      # see deploy/README.md, step 4
+# SMTP_FROM=hallo@anneliesweyts.be
+```
+
+**3. Build, start and migrate**
+
+```bash
+docker compose up -d --build db app
+docker compose run --rm migrate
+```
+
+The app listens on port 3100 of the host (only on 127.0.0.1 unless `NISABA_BIND` says otherwise).
+
+**4. Create the account (once)**
+
+```bash
+docker compose run --rm migrate scripts/setup-link.mjs
+```
+
+This prints a link that works once, for 30 minutes. Open it, create the passkey and save the recovery codes. Locally, open it as `http://localhost:3100/...`.
+
+**Updating**
+
+```bash
+git pull
+docker compose up -d --build db app
+docker compose run --rm migrate
+```
+
+**Handy commands**
+
+```bash
+docker compose ps                 # what's running
+docker compose logs -f app        # app logs
+docker compose down               # stop (data stays in the db-data volume)
+```
+
+On the VPS, Caddy from the webshop sits in front with https. Steps 4 to 7 of [deploy/README.md](deploy/README.md) cover Caddy, the egress allowlist and backups.
+
+## Local development (without Docker)
 
 Needs Node 22+ and PostgreSQL 16.
 
