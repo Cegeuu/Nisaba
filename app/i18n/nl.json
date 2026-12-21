@@ -39,7 +39,13 @@
     "invalid_quantity": "Vul een aantal in, bv. 1 of 2,5.",
     "invalid_rate": "Kies een btw-tarief.",
     "number_backwards": "Je kan alleen verder tellen, niet terug: anders zou een nummer twee keer gebruikt worden.",
-    "client_required": "Kies een klant."
+    "client_required": "Kies een klant.",
+    "invalid_isbn": "Dit ISBN klopt niet. Een ISBN-13 heeft 13 cijfers, bv. 978-94-643-1395-6.",
+    "invalid_slug": "Alleen kleine letters, cijfers en streepjes, bv. dit-is-niet-echt.",
+    "slug_taken": "Een ander boek gebruikt deze naam al.",
+    "invalid_copies": "Vul een heel aantal exemplaren in, bv. 25.",
+    "invalid_percent": "Vul een percentage in tussen 0 en 100, bv. 30.",
+    "not_enough": "Er liggen er maar {{available}}."
   },
   "login": {
     "title": "Welkom terug",
@@ -119,7 +125,14 @@
     "exemptionWarning": "Je zit boven 80% van de vrijstellingsgrens. Vraag Accountable of een boekhouder wat je moet doen als je erover gaat.",
     "attention": "Vraagt aandacht",
     "allCalm": "Alles rustig. Geen facturen te laat.",
-    "dueOn": "vervallen {{date}}"
+    "dueOn": "vervallen {{date}}",
+    "setupBook": "Voeg je boeken toe",
+    "lowStock": "{{name}}: nog {{count}} thuis",
+    "toInvoice_one": "{{store}}: {{count}} verkocht exemplaar nog te factureren",
+    "toInvoice_other": "{{store}}: {{count}} verkochte exemplaren nog te factureren",
+    "copiesOut": "Boeken in winkels",
+    "copiesOutHint": "Exemplaren in consignatie, nog niet verkocht.",
+    "allCalmStock": "Alles rustig."
   },
   "clients": {
     "title": "Klanten",
@@ -416,12 +429,226 @@
     "document_send_failed": "Versturen mislukt",
     "payment_recorded": "Betaling genoteerd",
     "settings_preferences": "Voorkeuren gewijzigd",
-    "settings_numbering": "Nummering aangepast"
+    "settings_numbering": "Nummering aangepast",
+    "stock_opening": "Beginvoorraad ingevuld",
+    "stock_received": "Voorraad ontvangen",
+    "stock_moved": "Exemplaren afgegeven",
+    "stock_returned": "Exemplaren teruggenomen",
+    "stock_sold": "Verkoop genoteerd",
+    "stock_gift": "Exemplaren weggegeven",
+    "stock_damaged": "Exemplaren beschadigd of kwijt",
+    "stock_count": "Voorraad geteld",
+    "title_created": "Boek toegevoegd",
+    "title_updated": "Boek gewijzigd",
+    "title_archived": "Boek gearchiveerd",
+    "location_created": "Locatie toegevoegd",
+    "location_updated": "Locatie gewijzigd",
+    "location_archived": "Locatie gearchiveerd"
   },
   "soon": {
-    "stockTitle": "Voorraad komt in de volgende stap",
-    "stockBody": "Hier zie je straks per boek hoeveel exemplaren thuis, in elke winkel en verkocht zijn.",
     "moneyTitle": "Geld in en uit komt in de volgende stap",
     "moneyBody": "Hier log je straks uitgaven met een foto van het bonnetje en zie je je winst."
+  },
+  "stock": {
+    "title": "Voorraad",
+    "home": "Thuis",
+    "addStock": "Voorraad toevoegen",
+    "newTitle": "Nieuw boek",
+    "count": "Voorraad tellen",
+    "logSale": "Verkoop noteren",
+    "more": "Meer",
+    "newStore": "Winkel toevoegen",
+    "newOther": "Andere plek toevoegen",
+    "emptyTitle": "Nog geen boeken",
+    "emptyBody": "Voeg je boeken toe met hun prijs. Daarna vul je in hoeveel exemplaren je thuis hebt.",
+    "copies_one": "{{count}} exemplaar",
+    "copies_other": "{{count}} exemplaren",
+    "inStock": "op voorraad",
+    "sold": "Verkocht",
+    "low": "Bijna op",
+    "archived": "Gearchiveerd",
+    "nothingAnywhere": "Nog geen exemplaren",
+    "stores": "Winkels",
+    "storesIntro": "Boekhandels die je boeken in consignatie hebben: je wordt betaald voor wat ze verkopen.",
+    "noStores": "Nog geen winkels. Voeg de boekhandels toe waar je boeken liggen.",
+    "otherPlaces": "Andere plekken",
+    "held": "in de winkel",
+    "toInvoiceShort_one": "{{count}} te factureren",
+    "toInvoiceShort_other": "{{count}} te factureren",
+    "commission": "Commissie",
+    "done": {
+      "opening": "Beginvoorraad opgeslagen.",
+      "received": "Voorraad toegevoegd.",
+      "moved": "Afgifte opgeslagen.",
+      "returned": "Teruggenomen exemplaren opgeslagen.",
+      "sold": "Verkoop opgeslagen.",
+      "gift": "Opgeslagen.",
+      "damaged": "Opgeslagen.",
+      "count_one": "Telling opgeslagen: {{count}} correctie.",
+      "count_other": "Telling opgeslagen: {{count}} correcties.",
+      "count_zero": "Telling opgeslagen: alles klopte."
+    },
+    "reason": {
+      "opening": "Beginvoorraad",
+      "received": "Ontvangen van drukker",
+      "moved": "Afgegeven aan winkel",
+      "returned": "Teruggenomen",
+      "sold": "Verkocht",
+      "gift": "Cadeau / promo",
+      "damaged": "Beschadigd / kwijt",
+      "count_correction": "Correctie na telling"
+    },
+    "move": {
+      "opening": {
+        "title": "Beginvoorraad invullen",
+        "intro": "Hoeveel exemplaren liggen er vandaag? Dit wordt het startpunt; alles daarna telt Nisaba zelf.",
+        "submit": "Beginvoorraad opslaan"
+      },
+      "received": {
+        "title": "Voorraad toevoegen",
+        "intro": "Een nieuwe levering van de drukker of uitgever.",
+        "submit": "Toevoegen"
+      },
+      "moved": {
+        "title": "Exemplaren afgeven",
+        "intro": "Je brengt exemplaren naar een winkel. Ze blijven van jou tot ze verkocht zijn.",
+        "submit": "Afgifte opslaan"
+      },
+      "returned": {
+        "title": "Exemplaren terugnemen",
+        "intro": "Onverkochte exemplaren komen terug naar huis.",
+        "submit": "Terugname opslaan"
+      },
+      "sold": {
+        "title": "Verkoop noteren",
+        "intro": "Bv. op een boekenbeurs of aan iemand rechtstreeks. Verkopen via je webshop komen later automatisch binnen.",
+        "submit": "Verkoop opslaan"
+      },
+      "storeSold": {
+        "title": "Verkoop van de winkel noteren",
+        "intro": "Wat heeft de winkel verkocht? Daarna kan je het meteen factureren.",
+        "submit": "Verkoop opslaan"
+      },
+      "outright": {
+        "title": "Rechtstreeks verkopen aan de winkel",
+        "intro": "De winkel koopt de exemplaren meteen. Ze vertrekken van thuis en Nisaba maakt de factuur klaar, met de commissie als korting.",
+        "submit": "Verkopen en factuur maken"
+      },
+      "gift": {
+        "title": "Exemplaren weggeven",
+        "intro": "Bv. voor een recensie, een wedstrijd of een collega-auteur.",
+        "submit": "Opslaan"
+      },
+      "damaged": {
+        "title": "Beschadigd of kwijt",
+        "intro": "Exemplaren die je niet meer kan verkopen.",
+        "submit": "Opslaan"
+      },
+      "date": "Datum",
+      "from": "Van",
+      "to": "Naar",
+      "store": "Winkel",
+      "note": "Notitie",
+      "notePlaceholder": "Optioneel, bv. 'Boekenbeurs Antwerpen'",
+      "book": "Boek",
+      "available": "Aanwezig",
+      "copies": "Aantal",
+      "noItems": "Vul bij minstens één boek een aantal in.",
+      "badLocation": "Kies waar de exemplaren vandaan komen en naartoe gaan.",
+      "noTitles": "Voeg eerst een boek toe.",
+      "noStoresYet": "Voeg eerst een winkel toe.",
+      "storePrice": "De winkel betaalt {{price}} per exemplaar (verkoopprijs min {{pct}}%)."
+    },
+    "countPage": {
+      "title": "Voorraad tellen",
+      "intro": "Tel wat er echt ligt en vul het getal in. Is er een verschil, dan noteert Nisaba een correctie. Handig één keer per jaar, ook voor je inventaris.",
+      "location": "Waar tel je?",
+      "expected": "Volgens Nisaba",
+      "counted": "Geteld",
+      "difference": "Verschil",
+      "submit": "Telling opslaan",
+      "notePlaceholder": "Optioneel, bv. 'Jaarinventaris 2026'"
+    },
+    "titleForm": {
+      "name": "Titel",
+      "isbn": "ISBN",
+      "format": "Uitvoering",
+      "formatPlaceholder": "Bv. paperback",
+      "retailPrice": "Verkoopprijs (€)",
+      "retailPriceHint": "De prijs in de winkel, inclusief 6% btw.",
+      "costPrice": "Kostprijs per exemplaar (€)",
+      "costPriceHint": "Wat één exemplaar jou kost bij de drukker. Optioneel.",
+      "lowStock": "Waarschuw als er thuis minder liggen dan",
+      "lowStockHint": "Leeg laten voor geen waarschuwing.",
+      "webshopSlug": "Naam in de webshop",
+      "webshopSlugHint": "Koppelt het boek aan de webshop en zijn cover, bv. dit-is-niet-echt.",
+      "opening": "Hoeveel exemplaren heb je nu thuis?",
+      "openingHint": "Wordt je beginvoorraad. Exemplaren in winkels vul je in op de pagina van de winkel.",
+      "save": "Boek opslaan",
+      "archive": "Boek archiveren",
+      "unarchive": "Terugzetten",
+      "archiveHint": "Een gearchiveerd boek verdwijnt uit de formulieren. De geschiedenis blijft."
+    },
+    "titlePage": {
+      "where": "Waar liggen ze?",
+      "details": "Gegevens",
+      "history": "Geschiedenis",
+      "allLocations": "Alle plekken",
+      "filter": "Toon",
+      "noHistory": "Nog niets gebeurd met dit boek.",
+      "invoice": "factuur {{number}}",
+      "invoiceDraft": "factuurconcept",
+      "total": "Totaal"
+    },
+    "locationForm": {
+      "storeTitle": "Winkel toevoegen",
+      "otherTitle": "Andere plek toevoegen",
+      "storeIntro": "Een winkel hoort bij een klant: naar die klant gaan de facturen. Meerdere winkels kunnen dezelfde klant hebben, bv. een keten die centraal betaalt.",
+      "otherIntro": "Bv. de drukker, een doos voor evenementen of een opslag.",
+      "client": "Factureren aan",
+      "pickClient": "Kies een klant",
+      "newClient": "Nieuwe klant toevoegen",
+      "noCompanyClients": "Voeg de winkel (of de keten) eerst toe als klant van het type bedrijf.",
+      "name": "Naam van de winkel",
+      "namePlaceholder": "Bv. Standaard Boekhandel Mechelen",
+      "otherName": "Naam",
+      "commission": "Commissie van de winkel (%)",
+      "commissionHint": "Het deel van de verkoopprijs dat de winkel houdt. Komt automatisch op de factuur.",
+      "save": "Opslaan",
+      "archive": "Archiveren",
+      "archiveHint": "Kan pas als er geen exemplaren meer liggen.",
+      "archiveBlocked": "Er liggen hier nog exemplaren. Neem ze eerst terug."
+    },
+    "storePage": {
+      "eyebrow": "Winkel",
+      "dropOff": "Exemplaren afgeven",
+      "recordSales": "Verkoop noteren",
+      "takeBack": "Terugnemen",
+      "outright": "Rechtstreeks verkopen",
+      "heldTitle": "In de winkel",
+      "heldEmpty": "Er liggen hier geen exemplaren.",
+      "openingLink": "Liggen er al boeken? Vul de beginvoorraad in",
+      "toInvoiceTitle": "Verkocht, nog te factureren",
+      "toInvoiceEmpty": "Niets te factureren. Laat de winkel weten dat je graag hoort wat er verkocht is.",
+      "invoiceButton_one": "Factureer dit exemplaar",
+      "invoiceButton_other": "Factureer deze {{count}} exemplaren",
+      "invoiceExplain": "Nisaba maakt een factuurconcept met de commissie van {{pct}}% al verrekend. Je kijkt het na en maakt het definitief.",
+      "perCopy": "{{price}} per stuk",
+      "invoices": "Facturen aan {{client}}",
+      "noInvoices": "Nog geen facturen.",
+      "details": "Gegevens",
+      "clientLink": "Klantgegevens",
+      "archivedNotice": "Deze plek is gearchiveerd.",
+      "salesRecorded": "Verkoop opgeslagen. Wil je het meteen factureren?"
+    },
+    "otherPage": {
+      "eyebrow": "Plek",
+      "homeIntro": "Je eigen voorraad. Alles wat binnenkomt en vertrekt, telt Nisaba hier."
+    },
+    "invoiceSales": "Exemplaren op deze factuur",
+    "problems": {
+      "nothing_to_invoice": "Er is niets meer te factureren.",
+      "not_a_store": "Deze winkel of zijn klant werd niet gevonden."
+    }
   }
 }

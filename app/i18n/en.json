@@ -39,7 +39,13 @@
     "invalid_quantity": "Enter a quantity, e.g. 1 or 2.5.",
     "invalid_rate": "Choose a VAT rate.",
     "number_backwards": "You can only count forward, not back: otherwise a number would be used twice.",
-    "client_required": "Choose a client."
+    "client_required": "Choose a client.",
+    "invalid_isbn": "This ISBN isn't valid. An ISBN-13 has 13 digits, e.g. 978-94-643-1395-6.",
+    "invalid_slug": "Only lowercase letters, digits and dashes, e.g. dit-is-niet-echt.",
+    "slug_taken": "Another book already uses this name.",
+    "invalid_copies": "Enter a whole number of copies, e.g. 25.",
+    "invalid_percent": "Enter a percentage between 0 and 100, e.g. 30.",
+    "not_enough": "There are only {{available}}."
   },
   "login": {
     "title": "Welcome back",
@@ -119,7 +125,14 @@
     "exemptionWarning": "You're past 80% of the exemption limit. Ask Accountable or an accountant what to do if you go over.",
     "attention": "Needs attention",
     "allCalm": "All calm. No overdue invoices.",
-    "dueOn": "due {{date}}"
+    "dueOn": "due {{date}}",
+    "setupBook": "Add your books",
+    "lowStock": "{{name}}: {{count}} left at home",
+    "toInvoice_one": "{{store}}: {{count}} sold copy still to invoice",
+    "toInvoice_other": "{{store}}: {{count}} sold copies still to invoice",
+    "copiesOut": "Books in shops",
+    "copiesOutHint": "Copies on consignment, not sold yet.",
+    "allCalmStock": "All calm."
   },
   "clients": {
     "title": "Clients",
@@ -416,12 +429,226 @@
     "document_send_failed": "Sending failed",
     "payment_recorded": "Payment recorded",
     "settings_preferences": "Preferences changed",
-    "settings_numbering": "Numbering changed"
+    "settings_numbering": "Numbering changed",
+    "stock_opening": "Opening stock entered",
+    "stock_received": "Stock received",
+    "stock_moved": "Copies dropped off",
+    "stock_returned": "Copies taken back",
+    "stock_sold": "Sale recorded",
+    "stock_gift": "Copies given away",
+    "stock_damaged": "Copies damaged or lost",
+    "stock_count": "Stock counted",
+    "title_created": "Book added",
+    "title_updated": "Book changed",
+    "title_archived": "Book archived",
+    "location_created": "Location added",
+    "location_updated": "Location changed",
+    "location_archived": "Location archived"
   },
   "soon": {
-    "stockTitle": "Stock comes in the next step",
-    "stockBody": "Soon you'll see here how many copies of each book are at home, in each shop and sold.",
     "moneyTitle": "Money in and out comes in the next step",
     "moneyBody": "Soon you'll log expenses here with a photo of the receipt and see your profit."
+  },
+  "stock": {
+    "title": "Stock",
+    "home": "Home",
+    "addStock": "Add stock",
+    "newTitle": "New book",
+    "count": "Count stock",
+    "logSale": "Record sale",
+    "more": "More",
+    "newStore": "Add shop",
+    "newOther": "Add other place",
+    "emptyTitle": "No books yet",
+    "emptyBody": "Add your books with their price. Then fill in how many copies you have at home.",
+    "copies_one": "{{count}} copy",
+    "copies_other": "{{count}} copies",
+    "inStock": "in stock",
+    "sold": "Sold",
+    "low": "Running low",
+    "archived": "Archived",
+    "nothingAnywhere": "No copies yet",
+    "stores": "Shops",
+    "storesIntro": "Bookshops that hold your books on consignment: you're paid for what they sell.",
+    "noStores": "No shops yet. Add the bookshops where your books are.",
+    "otherPlaces": "Other places",
+    "held": "in the shop",
+    "toInvoiceShort_one": "{{count}} to invoice",
+    "toInvoiceShort_other": "{{count}} to invoice",
+    "commission": "Commission",
+    "done": {
+      "opening": "Opening stock saved.",
+      "received": "Stock added.",
+      "moved": "Drop-off saved.",
+      "returned": "Returned copies saved.",
+      "sold": "Sale saved.",
+      "gift": "Saved.",
+      "damaged": "Saved.",
+      "count_one": "Count saved: {{count}} correction.",
+      "count_other": "Count saved: {{count}} corrections.",
+      "count_zero": "Count saved: everything matched."
+    },
+    "reason": {
+      "opening": "Opening stock",
+      "received": "Received from printer",
+      "moved": "Dropped off at shop",
+      "returned": "Taken back",
+      "sold": "Sold",
+      "gift": "Gift / promo",
+      "damaged": "Damaged / lost",
+      "count_correction": "Count correction"
+    },
+    "move": {
+      "opening": {
+        "title": "Enter opening stock",
+        "intro": "How many copies are there today? This becomes the starting point; Nisaba counts everything after that.",
+        "submit": "Save opening stock"
+      },
+      "received": {
+        "title": "Add stock",
+        "intro": "A new delivery from the printer or publisher.",
+        "submit": "Add"
+      },
+      "moved": {
+        "title": "Drop off copies",
+        "intro": "You bring copies to a shop. They stay yours until they're sold.",
+        "submit": "Save drop-off"
+      },
+      "returned": {
+        "title": "Take back copies",
+        "intro": "Unsold copies come back home.",
+        "submit": "Save return"
+      },
+      "sold": {
+        "title": "Record sale",
+        "intro": "E.g. at a book fair or directly to someone. Sales through your webshop will come in automatically later.",
+        "submit": "Save sale"
+      },
+      "storeSold": {
+        "title": "Record shop sales",
+        "intro": "What did the shop sell? You can invoice it right after.",
+        "submit": "Save sales"
+      },
+      "outright": {
+        "title": "Sell outright to the shop",
+        "intro": "The shop buys the copies right away. They leave from home and Nisaba prepares the invoice, with the commission as a discount.",
+        "submit": "Sell and make invoice"
+      },
+      "gift": {
+        "title": "Give copies away",
+        "intro": "E.g. for a review, a giveaway or a fellow author.",
+        "submit": "Save"
+      },
+      "damaged": {
+        "title": "Damaged or lost",
+        "intro": "Copies you can no longer sell.",
+        "submit": "Save"
+      },
+      "date": "Date",
+      "from": "From",
+      "to": "To",
+      "store": "Shop",
+      "note": "Note",
+      "notePlaceholder": "Optional, e.g. 'Antwerp book fair'",
+      "book": "Book",
+      "available": "Available",
+      "copies": "Copies",
+      "noItems": "Fill in a number for at least one book.",
+      "badLocation": "Choose where the copies come from and go to.",
+      "noTitles": "Add a book first.",
+      "noStoresYet": "Add a shop first.",
+      "storePrice": "The shop pays {{price}} per copy (retail price less {{pct}}%)."
+    },
+    "countPage": {
+      "title": "Count stock",
+      "intro": "Count what's really there and fill in the number. If there's a difference, Nisaba records a correction. Useful once a year, also for your inventory.",
+      "location": "Where are you counting?",
+      "expected": "According to Nisaba",
+      "counted": "Counted",
+      "difference": "Difference",
+      "submit": "Save count",
+      "notePlaceholder": "Optional, e.g. '2026 year-end inventory'"
+    },
+    "titleForm": {
+      "name": "Title",
+      "isbn": "ISBN",
+      "format": "Format",
+      "formatPlaceholder": "E.g. paperback",
+      "retailPrice": "Retail price (€)",
+      "retailPriceHint": "The price in the shop, including 6% VAT.",
+      "costPrice": "Cost per copy (€)",
+      "costPriceHint": "What one copy costs you at the printer. Optional.",
+      "lowStock": "Warn when fewer than this are at home",
+      "lowStockHint": "Leave empty for no warning.",
+      "webshopSlug": "Name in the webshop",
+      "webshopSlugHint": "Links the book to the webshop and its cover, e.g. dit-is-niet-echt.",
+      "opening": "How many copies do you have at home now?",
+      "openingHint": "Becomes your opening stock. Copies in shops go on the shop's page.",
+      "save": "Save book",
+      "archive": "Archive book",
+      "unarchive": "Restore",
+      "archiveHint": "An archived book disappears from the forms. Its history is kept."
+    },
+    "titlePage": {
+      "where": "Where are they?",
+      "details": "Details",
+      "history": "History",
+      "allLocations": "All places",
+      "filter": "Show",
+      "noHistory": "Nothing has happened with this book yet.",
+      "invoice": "invoice {{number}}",
+      "invoiceDraft": "invoice draft",
+      "total": "Total"
+    },
+    "locationForm": {
+      "storeTitle": "Add shop",
+      "otherTitle": "Add other place",
+      "storeIntro": "A shop belongs to a client: invoices go to that client. Several shops can share a client, e.g. a chain that pays centrally.",
+      "otherIntro": "E.g. the printer, a box for events or a storage unit.",
+      "client": "Invoice to",
+      "pickClient": "Choose a client",
+      "newClient": "Add new client",
+      "noCompanyClients": "First add the shop (or the chain) as a company client.",
+      "name": "Shop name",
+      "namePlaceholder": "E.g. Standaard Boekhandel Mechelen",
+      "otherName": "Name",
+      "commission": "Shop commission (%)",
+      "commissionHint": "The share of the retail price the shop keeps. Goes on the invoice automatically.",
+      "save": "Save",
+      "archive": "Archive",
+      "archiveHint": "Only possible when no copies are left there.",
+      "archiveBlocked": "There are still copies here. Take them back first."
+    },
+    "storePage": {
+      "eyebrow": "Shop",
+      "dropOff": "Drop off copies",
+      "recordSales": "Record sales",
+      "takeBack": "Take back",
+      "outright": "Sell outright",
+      "heldTitle": "In the shop",
+      "heldEmpty": "There are no copies here.",
+      "openingLink": "Already books there? Enter the opening stock",
+      "toInvoiceTitle": "Sold, still to invoice",
+      "toInvoiceEmpty": "Nothing to invoice. Ask the shop to tell you what sold.",
+      "invoiceButton_one": "Invoice this copy",
+      "invoiceButton_other": "Invoice these {{count}} copies",
+      "invoiceExplain": "Nisaba makes an invoice draft with the {{pct}}% commission already taken off. You check it and finalise it.",
+      "perCopy": "{{price}} each",
+      "invoices": "Invoices to {{client}}",
+      "noInvoices": "No invoices yet.",
+      "details": "Details",
+      "clientLink": "Client details",
+      "archivedNotice": "This place is archived.",
+      "salesRecorded": "Sales saved. Want to invoice right away?"
+    },
+    "otherPage": {
+      "eyebrow": "Place",
+      "homeIntro": "Your own stock. Nisaba counts everything that comes in and goes out here."
+    },
+    "invoiceSales": "Copies on this invoice",
+    "problems": {
+      "nothing_to_invoice": "There's nothing left to invoice.",
+      "not_a_store": "This shop or its client wasn't found."
+    }
   }
 }

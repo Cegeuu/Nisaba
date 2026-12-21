@@ -34,6 +34,7 @@ import { parseEuroToCents, parseQuantityToMilli } from "~/lib/money";
 import { centsToInput, formatDate, formatDateTime, formatMoney, milliToInput } from "~/lib/format";
 import { todayInBrussels } from "~/lib/dates";
 import { useRootData } from "~/root";
+import { salesForDocument } from "~/server/stock.server";
 
 export const meta: Route.MetaFunction = () => [{ title: "Nisaba" }];
 
@@ -63,6 +64,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     peppolDirect: getPeppolProvider(env().peppolProvider).sendsDirectly,
     mailConfigured: !!env().smtp,
     today: todayInBrussels(),
+    sales: await salesForDocument(detail.doc.id),
   };
 }
 
@@ -139,6 +141,21 @@ export default function InvoiceDetail({ loaderData, actionData }: Route.Componen
 
 type Data = Route.ComponentProps["loaderData"];
 
+/** Which sold copies (from which shop) this invoice settles. */
+function SalesNote({ sales }: { sales: Data["sales"] }) {
+  const { t } = useTranslation();
+  const lang = useRootData()?.lang ?? "nl";
+  if (!sales.length) return null;
+  const byTitle = new Map<string, number>();
+  for (const s of sales) byTitle.set(s.titleName, (byTitle.get(s.titleName) ?? 0) + s.quantity);
+  const places = [...new Set(sales.map((s) => (s.locationKind === "home" ? t("stock.home") : s.locationName)))];
+  return (
+    <p className="-mt-4 mb-6 text-label text-ink-muted">
+      {t("stock.invoiceSales")}: {[...byTitle].map(([name, q]) => `${q} × ${name}`).join(", ")} · {places.join(", ")} · {formatDate(sales[0]!.date, lang)}
+    </p>
+  );
+}
+
 interface EditLine {
   key: number;
   description: string;
@@ -212,6 +229,7 @@ function DraftEditor({ data, result }: { data: Data; result?: ActionResult }) {
         eyebrow={t("invoices.title")}
         action={<StatusBadge status="draft" />}
       />
+      <SalesNote sales={data.sales} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
         <Form method="post" ref={formRef} className="space-y-6" noValidate>
           <CsrfInput />
@@ -366,6 +384,7 @@ function IssuedView({ data, result }: { data: Data; result?: ActionResult }) {
         eyebrow={data.client.name}
         action={<StatusBadge status={data.status} />}
       />
+      <SalesNote sales={data.sales} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
         <div className="space-y-6">
           <Card>

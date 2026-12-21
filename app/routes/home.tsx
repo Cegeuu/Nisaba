@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { Check, Circle, Plus } from "lucide-react";
+import { BookOpen, Check, Circle, FilePlus, Plus } from "lucide-react";
 import type { Route } from "./+types/home";
 import { Card, Notice } from "~/components/ui";
 import { requireAuth } from "~/server/session.server";
@@ -23,7 +23,8 @@ function greetingKey() {
 export default function Home({ loaderData: d }: Route.ComponentProps) {
   const { t } = useTranslation();
   const lang = useRootData()?.lang ?? "nl";
-  const setupDone = d.setup.business && d.setup.client && d.setup.invoice;
+  const setupDone = d.setup.business && d.setup.book && d.setup.client && d.setup.invoice;
+  const calm = d.attention.length === 0 && d.lowStock.length === 0 && d.toInvoice.length === 0;
   const pct = Math.min(100, Math.round(d.exemptionUsed * 100));
 
   return (
@@ -43,6 +44,7 @@ export default function Home({ loaderData: d }: Route.ComponentProps) {
           <ul className="mt-4 space-y-2">
             {[
               { done: d.setup.business, to: "/settings", label: t("home.setupBusiness") },
+              { done: d.setup.book, to: "/stock/titles/new", label: t("home.setupBook") },
               { done: d.setup.client, to: "/clients/new", label: t("home.setupClient") },
               { done: d.setup.invoice, to: "/invoices/new", label: t("home.setupInvoice") },
             ].map((s) => (
@@ -55,7 +57,7 @@ export default function Home({ loaderData: d }: Route.ComponentProps) {
         </Card>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
         <Card>
           <p className="eyebrow">{t("home.toReceive")}</p>
           <p className="tabular mt-2 text-figure font-semibold tracking-tight">{formatMoney(d.toReceive, lang)}</p>
@@ -70,6 +72,13 @@ export default function Home({ loaderData: d }: Route.ComponentProps) {
           <p className="tabular mt-2 text-figure font-semibold tracking-tight">{formatMoney(d.invoicedThisYear, lang)}</p>
           {d.drafts > 0 ? <p className="mt-1 text-label text-ink-muted">{t("home.drafts", { count: d.drafts })}</p> : null}
         </Card>
+        {d.hasStores ? (
+          <Card>
+            <p className="eyebrow">{t("home.copiesOut")}</p>
+            <p className="tabular mt-2 text-figure font-semibold tracking-tight">{d.copiesInStores}</p>
+            <p className="mt-1 text-label text-ink-muted">{t("home.copiesOutHint")}</p>
+          </Card>
+        ) : null}
         {d.exempt ? (
           <Card>
             <p className="eyebrow">{t("home.exemptionTitle")}</p>
@@ -88,7 +97,7 @@ export default function Home({ loaderData: d }: Route.ComponentProps) {
 
       <section>
         <h2 className="text-heading mb-4">{t("home.attention")}</h2>
-        {d.attention.length === 0 ? (
+        {calm ? (
           <p className="text-ink-muted">{t("home.allCalm")}</p>
         ) : (
           <ul className="card divide-y divide-line">
@@ -101,6 +110,22 @@ export default function Home({ loaderData: d }: Route.ComponentProps) {
                   <span className="tabular text-danger">
                     {formatMoney(a.outstanding, lang)} · {t("home.dueOn", { date: formatDate(a.dueDate, lang) })}
                   </span>
+                </Link>
+              </li>
+            ))}
+            {d.toInvoice.map((s) => (
+              <li key={s.id}>
+                <Link to={`/stock/locations/${s.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
+                  <FilePlus size={18} className="text-gold" aria-hidden />
+                  {t("home.toInvoice", { store: s.name, count: s.copies })}
+                </Link>
+              </li>
+            ))}
+            {d.lowStock.map((b) => (
+              <li key={b.id}>
+                <Link to={`/stock/titles/${b.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
+                  <BookOpen size={18} className="text-danger" aria-hidden />
+                  {t("home.lowStock", { name: b.name, count: b.atHome })}
                 </Link>
               </li>
             ))}

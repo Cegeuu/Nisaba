@@ -120,3 +120,24 @@ const en: DocText = {
 export function docText(lang: "nl" | "en"): DocText {
   return lang === "en" ? en : nl;
 }
+
+/** Wording for invoice lines and notes made from stock sales. */
+export function stockDocText(lang: "nl" | "en") {
+  return lang === "en"
+    ? {
+        consignmentLine: (title: string, retail: number, pct: string) =>
+          `${title} – retail price ${formatMoney(retail, "en")} less ${pct}% commission`,
+        outrightLine: (title: string, retail: number, pct: string) =>
+          `${title} – retail price ${formatMoney(retail, "en")} less ${pct}% discount`,
+        consignmentNote: (store: string, upTo: string) => `Consignment ${store}: copies reported sold up to ${formatDate(upTo, "en")}.`,
+        outrightNote: (store: string) => `Delivery to ${store}.`,
+      }
+    : {
+        consignmentLine: (title: string, retail: number, pct: string) =>
+          `${title} – verkoopprijs ${formatMoney(retail, "nl")} min ${pct}% commissie`,
+        outrightLine: (title: string, retail: number, pct: string) =>
+          `${title} – verkoopprijs ${formatMoney(retail, "nl")} min ${pct}% korting`,
+        consignmentNote: (store: string, upTo: string) => `Consignatie ${store}: verkochte exemplaren gemeld tot ${formatDate(upTo, "nl")}.`,
+        outrightNote: (store: string) => `Levering aan ${store}.`,
+      };
+}
