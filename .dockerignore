@@ -1,0 +1,10 @@
+node_modules
+build
+.react-router
+.git
+.github
+secrets
+storage
+tests
+*.md
+!assets/**

@@ -1,0 +1,29 @@
+# Add this site block to the webshop's Caddyfile (Cegeuu/anneliesweyts).
+# Caddy holds no Nisaba secrets; Nisaba sets its own security headers.
+nisaba.anneliesweyts.be {
+	encode gzip
+
+	# Coarse protection in front of the app's own limits.
+	request_body {
+		max_size 20MB
+	}
+
+	reverse_proxy host.docker.internal:3100 {
+		header_up X-Forwarded-Proto https
+	}
+
+	header {
+		-Server
+	}
+
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

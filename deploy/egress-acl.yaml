@@ -1,0 +1,11 @@
+# Smokescreen allowlist for Nisaba's outbound calls.
+version: v1
+services: []
+default:
+  project: nisaba
+  action: enforce
+  allowed_domains:
+    - ec.europa.eu            # VIES VAT check
+    - directory.peppol.eu     # Peppol directory lookup
+    # - smtp-relay.brevo.com  # your mail provider, once chosen
+    # - <peppol access point API host>, once chosen

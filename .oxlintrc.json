@@ -1,0 +1,8 @@
+{
+  "plugins": ["react", "typescript", "import"],
+  "rules": {
+    "react/no-danger": "error",
+    "no-eval": "error"
+  },
+  "ignorePatterns": ["build/**", ".react-router/**"]
+}

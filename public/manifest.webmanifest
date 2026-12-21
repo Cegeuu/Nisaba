@@ -1,0 +1,9 @@
+{
+  "name": "Nisaba",
+  "short_name": "Nisaba",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#21407e",
+  "icons": [{ "src": "/brand/nisaba-app-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
