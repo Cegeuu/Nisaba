@@ -1,6 +1,8 @@
-# Nisaba on the shared VPS. Runs as its own Compose project under the
-# unprivileged `nisaba` user with rootless Podman (or rootless Docker).
-# See deploy/README.md for the one-time setup.
+# Nisaba with Docker Compose, on a laptop or on the VPS.
+#   ./deploy/make-secrets.sh            # once: creates ./secrets
+#   docker compose up -d --build        # builds the image, starts db + app
+#   docker compose run --rm migrate     # applies database migrations
+# See deploy/README.md for the full steps (local and VPS).
 name: nisaba
 
 x-hardening: &hardening
@@ -12,9 +14,11 @@ x-hardening: &hardening
 services:
   app:
     <<: *hardening
-    image: ghcr.io/cegeuu/nisaba:${NISABA_VERSION:-latest}
+    image: nisaba:${NISABA_VERSION:-local}
+    build: .
     environment:
-      APP_ORIGIN: https://nisaba.anneliesweyts.be
+      # http://localhost:3100 locally; the public https address on the VPS.
+      APP_ORIGIN: ${NISABA_ORIGIN:-https://nisaba.anneliesweyts.be}
       DATABASE_URL_FILE: /run/secrets/database_url
       MASTER_KEY_FILE: /run/secrets/master_key
       SMTP_URL_FILE: /run/secrets/smtp_url
@@ -29,22 +33,27 @@ services:
     networks: [internal, front]
     # Only Caddy (on this host) may reach the app. See deploy/README.md.
     ports: ["${NISABA_BIND:-127.0.0.1}:3100:3000"]
-    depends_on: [db]
+    depends_on:
+      db: { condition: service_healthy }
     mem_limit: 512m
     cpus: 1.0
 
+  # One-off tasks with the migration role: `docker compose run --rm migrate`
+  # applies migrations; add `scripts/setup-link.mjs` to print a setup link.
   migrate:
     <<: *hardening
-    image: ghcr.io/cegeuu/nisaba:${NISABA_VERSION:-latest}
+    image: nisaba:${NISABA_VERSION:-local}
+    build: .
     profiles: [tools]
     restart: "no"
     command: ["scripts/migrate.mjs"]
     environment:
-      APP_ORIGIN: https://nisaba.anneliesweyts.be
+      APP_ORIGIN: ${NISABA_ORIGIN:-https://nisaba.anneliesweyts.be}
       DATABASE_URL_MIGRATE_FILE: /run/secrets/database_url_migrate
     secrets: [database_url_migrate]
     networks: [internal]
-    depends_on: [db]
+    depends_on:
+      db: { condition: service_healthy }
 
   db:
     image: docker.io/library/postgres:17-bookworm
@@ -63,13 +72,18 @@ services:
       - ./deploy/postgres-init:/docker-entrypoint-initdb.d:ro
     networks: [internal]
     mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "nisaba_owner", "-d", "nisaba"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   # Outbound traffic goes only to allowlisted hosts (VIES, Peppol directory, mail, backups).
   # Optional until the image is chosen and pinned by digest: see deploy/README.md.
   egress:
     <<: *hardening
     profiles: [egress]
-    image: ${SMOKESCREEN_IMAGE:?pin a Smokescreen image by digest}
+    image: ${SMOKESCREEN_IMAGE:-set-SMOKESCREEN_IMAGE-in-.env-pinned-by-digest}
     command: ["--egress-acl-file=/etc/smokescreen/acl.yaml", "--listen-ip=0.0.0.0"]
     volumes: ["./deploy/egress-acl.yaml:/etc/smokescreen/acl.yaml:ro"]
     networks: [front]
