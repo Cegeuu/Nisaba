@@ -1,6 +1,6 @@
 # Nisaba
 
-Private backoffice for Annelies Weyts: Belgian invoicing now, stock and finances next. One owner, passkey sign-in, Dutch first (English available).
+Private backoffice for Annelies Weyts: Belgian invoicing and stock now, finances next. One owner, passkey sign-in, Dutch first (English available).
 
 Runs at `nisaba.anneliesweyts.be`, next to the webshop on the same VPS but isolated from it. See [deploy/README.md](deploy/README.md).
 
@@ -11,6 +11,7 @@ Runs at `nisaba.anneliesweyts.be`, next to the webshop on the same VPS but isola
 - **Clients.** Private persons and businesses, KBO and VAT number checks (VIES), Peppol directory lookup.
 - **Invoices and credit notes.** Drafts with a live preview, gapless numbering per year (`2026-0001`, `C2026-0001`), Belgian structured reference (`+++123/4567/89012+++`), payments, credit notes. Issued documents are locked in the database.
 - **Files.** A PDF and a Peppol BIS Billing 3.0 UBL file per issued document, stored encrypted with a hash check. Optional copy by e-mail to Accountable.
+- **Stock and consignment.** Books, home stock and stores, every change recorded as a movement (never overwritten). Drop off copies at a store, record what it sold, and turn those sales into a draft invoice with the store's commission taken off. Outright sales to a store, book fair sales, gifts, damaged copies, stock counts and low-stock warnings.
 - **Audit log.** Hash-chained and append-only; the security page can verify the chain.
 
 Peppol sending is not wired to a provider yet: see [docs/peppol.md](docs/peppol.md).

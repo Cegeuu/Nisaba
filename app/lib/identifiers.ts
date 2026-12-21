@@ -90,3 +90,15 @@ export function defaultPeppolIdForVat(vatNumber: string): string | null {
 export function formatVatNumber(vat: string): string {
   return vat.startsWith("BE") && vat.length === 12 ? `BE ${formatEnterpriseNumber(vat.slice(2))}` : vat;
 }
+
+/** Normalises "978-94-643-1395-6" to 13 digits if the ISBN-13 check digit is right. */
+export function normaliseIsbn13(input: string): string | null {
+  const digits = input.replace(/[\s-]/g, "");
+  if (!/^97[89]\d{10}$/.test(digits)) return null;
+  const sum = [...digits.slice(0, 12)].reduce((a, d, i) => a + Number(d) * (i % 2 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === Number(digits[12]) ? digits : null;
+}
+
+export function formatIsbn13(digits: string): string {
+  return /^\d{13}$/.test(digits) ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
+}

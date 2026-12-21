@@ -256,3 +256,55 @@ export const documentFile = pgTable(
   },
   (t) => [primaryKey({ columns: [t.documentId, t.kind] })],
 );
+
+// ---------------------------------------------------------------------------
+// Stock (0002_stock.sql)
+// ---------------------------------------------------------------------------
+
+export const title = pgTable("title", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  isbn: text("isbn"),
+  format: text("format"),
+  webshopSlug: text("webshop_slug"),
+  retailPriceCents: cents("retail_price_cents").notNull(),
+  costPriceCents: cents("cost_price_cents"),
+  lowStockThreshold: integer("low_stock_threshold"),
+  archivedAt: ts("archived_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export type LocationKind = "home" | "store" | "other";
+
+export const location = pgTable("location", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: text("kind").$type<LocationKind>().notNull(),
+  name: text("name").notNull(),
+  clientId: uuid("client_id"),
+  commissionBp: integer("commission_bp"),
+  archivedAt: ts("archived_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export type MovementReason = "opening" | "received" | "moved" | "returned" | "sold" | "gift" | "damaged" | "count_correction";
+
+export const stockMovement = pgTable("stock_movement", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  batchId: uuid("batch_id").notNull(),
+  titleId: uuid("title_id").notNull(),
+  fromLocationId: uuid("from_location_id"),
+  toLocationId: uuid("to_location_id"),
+  quantity: integer("quantity").notNull(),
+  reason: text("reason").$type<MovementReason>().notNull(),
+  movementDate: day("movement_date").notNull(),
+  unitPriceCents: cents("unit_price_cents"),
+  note: text("note"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export const saleInvoice = pgTable("sale_invoice", {
+  movementId: uuid("movement_id").primaryKey(),
+  documentId: uuid("document_id").notNull(),
+});

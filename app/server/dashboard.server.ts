@@ -2,11 +2,12 @@ import { listDocuments, displayStatus } from "./invoices.server";
 import { getBusiness } from "./business.server";
 import { listClients } from "./clients.server";
 import { todayInBrussels } from "~/lib/dates";
+import { listStores, stockOverview } from "./stock.server";
 
 export const EXEMPTION_LIMIT_CENTS = 25_000_00;
 
 export async function dashboard() {
-  const [docs, business, clients] = await Promise.all([listDocuments(), getBusiness(), listClients()]);
+  const [docs, business, clients, stock, stores] = await Promise.all([listDocuments(), getBusiness(), listClients(), stockOverview(), listStores()]);
   const today = todayInBrussels();
   const year = today.slice(0, 4);
   let toReceive = 0;
@@ -33,7 +34,12 @@ export async function dashboard() {
       business: !!business,
       client: clients.length > 0,
       invoice: docs.some((d) => d.status !== "draft"),
+      book: stock.titles.length > 0,
     },
+    lowStock: stock.titles.filter((t) => t.low).map((t) => ({ id: t.id, name: t.name, atHome: t.atHome })),
+    toInvoice: stores.filter((s) => s.toInvoice > 0).map((s) => ({ id: s.id, name: s.name, copies: s.toInvoice })),
+    copiesInStores: stores.reduce((a, s) => a + s.held, 0),
+    hasStores: stores.length > 0,
     exempt: business?.vatRegime !== "standard",
     toReceive,
     overdueCount,
